@@ -109,13 +109,7 @@
   }
 
   /* ---------- 资料列表 ---------- */
-  .section-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin: 34px 0 12px;
-  }
-  .section-head h3 { margin: 0; font-size: 18px; }
+  .section-head { display: flex; justify-content: flex-end; align-items: baseline; margin: 24px 0 10px; }
   .section-head span { font-size: 13px; color: var(--muted); }
   .search-box { position: relative; margin: 0 0 14px; }
   #search {
@@ -163,7 +157,6 @@
 
 <header class="hero">
   <div class="hero-inner wrap">
-    <p class="hero-kicker">资料分享</p>
     <h1>Lazy-Category</h1>
   </div>
 </header>
@@ -179,11 +172,9 @@
   <section class="panel" id="home">
     <h3>说明</h3>
     <p>所有资料都放在本仓库的 <code>files/</code> 文件夹里。点击下方列表中的文件名，即可在线查看或下载；也可以直接到 <a href="https://github.com/Lazy-Category/Lazy-Category.github.io/tree/main/files" target="_blank" rel="noopener">GitHub 仓库的 files 目录</a> 浏览。</p>
-    <p>需要新增资料时，把文件放进 <code>files/</code> 再提交推送，页面会自动更新列表，不需要改代码。</p>
   </section>
 
   <div class="section-head">
-    <h3>资料</h3>
     <span id="count"></span>
   </div>
   <div class="search-box">
