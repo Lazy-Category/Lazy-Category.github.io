@@ -38,54 +38,62 @@
   }
   .wrap { width: 100%; max-width: 780px; margin: 0 auto; padding: 0 20px; }
 
+  /* ---------- 顶部栏：头像 + ID ---------- */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    display: flex;
+    align-items: center;
+    height: 56px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .brand-avatar {
+    width: 34px;
+    height: 34px;
+    flex: none;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--line);
+    background: #fff;
+  }
+  .brand-name {
+    font-family: Georgia, "Times New Roman", "Songti SC", serif;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: .3px;
+    line-height: 1;
+  }
+
   /* ---------- 顶部横幅（背景图） ---------- */
   .hero {
     position: relative;
-    height: 320px;
+    height: 300px;
     background: #222 url('assets/background.jpeg') center / cover no-repeat;
   }
   .hero::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(0,0,0,.15) 0%, rgba(0,0,0,.25) 55%, rgba(0,0,0,.55) 100%);
+    background: linear-gradient(180deg, rgba(0,0,0,.10) 0%, rgba(0,0,0,.18) 60%, rgba(0,0,0,.35) 100%);
   }
-  .hero-inner {
-    position: relative;
-    z-index: 1;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    padding-bottom: 42px;
-    color: #fff;
-    text-shadow: 0 2px 12px rgba(0,0,0,.45);
-  }
-  .hero-kicker { margin: 0 0 6px; font-size: 13px; letter-spacing: 4px; opacity: .9; }
-  .hero h1 { margin: 0; font-size: clamp(30px, 5vw, 46px); font-weight: 700; letter-spacing: 1px; line-height: 1.15; }
 
-  /* ---------- 头像 + 一句话 ---------- */
+  /* ---------- 一句话简介 ---------- */
   .profile {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    align-items: flex-end;
-    gap: 20px;
-    margin-top: -60px;
+    margin-top: 22px;
   }
-  .avatar {
-    width: 120px;
-    height: 120px;
-    flex: none;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 4px solid var(--bg);
-    background: #fff;
-    box-shadow: 0 10px 26px rgba(0,0,0,.18);
-  }
-  .who { padding-bottom: 8px; min-width: 0; }
-  .who h2 { margin: 0 0 6px; font-size: 20px; }
-  .who p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+  .who { min-width: 0; }
+  .who p { margin: 0; color: var(--text); font-size: 16px; line-height: 1.9; }
 
   /* ---------- 说明 ---------- */
   .panel {
@@ -146,24 +154,27 @@
   footer .dot { margin: 0 8px; opacity: .5; }
 
   @media (max-width: 560px) {
-    .hero { height: 240px; }
-    .profile { margin-top: -48px; gap: 14px; }
-    .avatar { width: 92px; height: 92px; }
-    .who h2 { font-size: 17px; }
+    .topbar-inner { height: 52px; }
+    .hero { height: 220px; }
+    .profile { margin-top: 18px; }
   }
 </style>
 </head>
 <body>
 
-<header class="hero">
-  <div class="hero-inner wrap">
-    <h1>Lazy-Category</h1>
+<header class="topbar">
+  <div class="topbar-inner wrap">
+    <a class="brand" href="./">
+      <img class="brand-avatar" src="assets/photo.png" alt="头像">
+      <span class="brand-name">Lazy-Category</span>
+    </a>
   </div>
 </header>
 
+<header class="hero"></header>
+
 <main class="wrap">
   <section class="profile">
-    <img class="avatar" src="assets/photo.png" alt="头像">
     <div class="who">
       <p>主要分享一些note和资料。</p>
     </div>
