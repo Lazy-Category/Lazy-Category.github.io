@@ -236,6 +236,10 @@ function fmtSize(n) {
 function isHidden(f) {
   return f.name.startsWith('.') || f.name.toLowerCase() === 'readme.md';
 }
+function encodePath(p) {
+  return String(p || '').split('/').map(encodeURIComponent).join('/');
+}
+const inFrame = window.self !== window.top;
 
 function render(items) {
   listEl.innerHTML = '';
@@ -272,9 +276,11 @@ function render(items) {
     lastDir = it.dir;
     const a = document.createElement('a');
     a.className = 'item' + (it.dir ? ' sub' : '');
-    a.href = it.url;
-    a.target = '_blank';
-    a.rel = 'noopener';
+    a.href = encodePath(it.path);
+    if (!inFrame) {
+      a.target = '_blank';
+      a.rel = 'noopener';
+    }
     a.title = '点击查看 / 下载';
     a.innerHTML =
       '<span class="ico">📄</span>' +
@@ -300,7 +306,7 @@ searchEl.addEventListener('input', applyFilter);
     const top = (Array.isArray(data) ? data : []).filter(f => !isHidden(f));
     const dirs = top.filter(f => f.type === 'dir');
     top.filter(f => f.type === 'file').forEach(f => {
-      allItems.push({ name: f.name, size: f.size, url: f.download_url, dir: '' });
+      allItems.push({ name: f.name, size: f.size, path: f.path, dir: '' });
     });
     await Promise.all(dirs.map(async d => {
       try {
@@ -308,7 +314,7 @@ searchEl.addEventListener('input', applyFilter);
         if (!r2.ok) return;
         const sub = await r2.json();
         (Array.isArray(sub) ? sub : []).filter(x => x.type === 'file' && !isHidden(x)).forEach(x => {
-          allItems.push({ name: x.name, size: x.size, url: x.download_url, dir: d.name });
+          allItems.push({ name: x.name, size: x.size, path: x.path, dir: d.name });
         });
       } catch (e) { /* 单个文件夹读取失败不影响其余内容 */ }
     }));
