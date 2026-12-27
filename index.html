@@ -142,6 +142,13 @@
   .name { font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
   .info { margin-top: 3px; font-size: 13px; color: var(--muted); }
   .empty { color: var(--muted); font-size: 14px; line-height: 1.9; padding: 14px 4px; }
+  .folder-head {
+    display: flex; align-items: center; gap: 8px;
+    margin: 12px 2px 0;
+    font-size: 15px; font-weight: 600; color: var(--text);
+  }
+  .folder-head .cnt { font-weight: 400; font-size: 12px; color: var(--muted); }
+  .item.sub { padding: 12px 14px; }
 
   /* ---------- 页脚 ---------- */
   footer {
@@ -231,35 +238,63 @@ function render(items) {
     listEl.innerHTML = '<p class="empty">' + (allItems.length ? '没有匹配的资料' : '还没有资料。把文件放进仓库的 <code>files/</code> 文件夹并推送后，这里会自动列出来。') + '</p>';
     return;
   }
+  let lastDir = null;
   items.forEach(it => {
+    if (it.dir && it.dir !== lastDir) {
+      const h = document.createElement('div');
+      h.className = 'folder-head';
+      h.innerHTML = '<span>📁 ' + esc(it.dir) + '</span><span class="cnt">' + allItems.filter(x => x.dir === it.dir).length + ' 个文件</span>';
+      listEl.appendChild(h);
+    }
+    lastDir = it.dir;
     const a = document.createElement('a');
-    a.className = 'item';
-    a.href = it.type === 'dir' ? it.html_url : it.download_url;
-    if (it.type === 'file') { a.target = '_blank'; a.rel = 'noopener'; }
-    a.title = it.type === 'file' ? '点击查看 / 下载' : '打开文件夹';
+    a.className = 'item' + (it.dir ? ' sub' : '');
+    a.href = it.url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.title = '点击查看 / 下载';
     a.innerHTML =
-      '<span class="ico">' + (it.type === 'dir' ? '📁' : '📄') + '</span>' +
+      '<span class="ico">📄</span>' +
       '<span class="meta"><span class="name">' + esc(it.name) + '</span>' +
-      '<span class="info">' + (it.type === 'dir' ? '文件夹' : '文件 · ' + fmtSize(it.size)) + '</span></span>';
+      '<span class="info">' + (it.dir ? esc(it.dir) + ' · ' : '') + '文件 · ' + fmtSize(it.size) + '</span></span>';
     listEl.appendChild(a);
   });
 }
 
 function applyFilter() {
   const q = searchEl.value.trim().toLowerCase();
-  render(q ? allItems.filter(it => it.name.toLowerCase().includes(q)) : allItems);
+  render(q ? allItems.filter(it => (it.name + ' ' + it.dir).toLowerCase().includes(q)) : allItems);
 }
 
 searchEl.addEventListener('input', applyFilter);
 
 (async function load() {
   try {
-    const res = await fetch(API, { headers: { Accept: 'application/vnd.github+json' } });
+    const headers = { Accept: 'application/vnd.github+json' };
+    const res = await fetch(API, { headers });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    allItems = (Array.isArray(data) ? data : []).filter(f => !isHidden(f));
+    const top = (Array.isArray(data) ? data : []).filter(f => !isHidden(f));
+    const dirs = top.filter(f => f.type === 'dir');
+    top.filter(f => f.type === 'file').forEach(f => {
+      allItems.push({ name: f.name, size: f.size, url: f.download_url, dir: '' });
+    });
+    await Promise.all(dirs.map(async d => {
+      try {
+        const r2 = await fetch(d.url, { headers });
+        if (!r2.ok) return;
+        const sub = await r2.json();
+        (Array.isArray(sub) ? sub : []).filter(x => x.type === 'file' && !isHidden(x)).forEach(x => {
+          allItems.push({ name: x.name, size: x.size, url: x.download_url, dir: d.name });
+        });
+      } catch (e) { /* 单个文件夹读取失败不影响其余内容 */ }
+    }));
     allItems.sort((a, b) => {
-      if (a.type !== b.type) return a.type === 'dir' ? -1 : 1;
+      if (a.dir !== b.dir) {
+        if (a.dir === '') return -1;
+        if (b.dir === '') return 1;
+        return a.dir.localeCompare(b.dir, 'zh-Hans-CN');
+      }
       return a.name.localeCompare(b.name, 'zh-Hans-CN');
     });
     render(allItems);
