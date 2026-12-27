@@ -6,23 +6,39 @@
 <title>Lazy-Category</title>
 <style>
   :root {
-    --bg: #f5f6f8;
+    --bg: #f4f6f9;
     --card: #ffffff;
-    --text: #1f2328;
+    --text: #111827;
     --muted: #6b7280;
     --line: #e5e7eb;
     --accent: #2563eb;
-    --accent-soft: #eff6ff;
+    --accent-soft: #eff4ff;
+    --folder-bg: #fef3c7;
+    --folder-fg: #d97706;
+    --pdf-bg: #fee2e2;
+    --pdf-fg: #dc2626;
+    --file-bg: #e0e7ff;
+    --file-fg: #4f46e5;
+    --shadow: 0 1px 2px rgba(15,23,42,.04), 0 10px 26px -14px rgba(15,23,42,.18);
+    --topbar-bg: rgba(255,255,255,.82);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0f1115;
-      --card: #171a21;
-      --text: #e6e8eb;
-      --muted: #9aa3af;
-      --line: #2a2f3a;
-      --accent: #60a5fa;
-      --accent-soft: #1b2536;
+      --bg: #0b0e14;
+      --card: #141821;
+      --text: #e7e9ee;
+      --muted: #94a0b4;
+      --line: #252b38;
+      --accent: #6ea8ff;
+      --accent-soft: rgba(110,168,255,.12);
+      --folder-bg: rgba(245,158,11,.16);
+      --folder-fg: #fbbf24;
+      --pdf-bg: rgba(248,113,113,.14);
+      --pdf-fg: #f87171;
+      --file-bg: rgba(129,140,248,.16);
+      --file-fg: #a5b4fc;
+      --shadow: 0 1px 2px rgba(0,0,0,.35), 0 14px 30px -16px rgba(0,0,0,.7);
+      --topbar-bg: rgba(15,18,25,.82);
     }
   }
   * { box-sizing: border-box; }
@@ -37,14 +53,18 @@
     color: var(--text);
     -webkit-font-smoothing: antialiased;
   }
-  .wrap { width: 100%; max-width: 780px; margin: 0 auto; padding: 0 20px; }
+  ::selection { background: var(--accent); color: #fff; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { width: 100%; max-width: 860px; margin: 0 auto; padding: 0 22px; }
 
-  /* ---------- 顶部栏：头像 + ID ---------- */
+  /* ---------- 顶部栏：头像 + ID + 导航 ---------- */
   .topbar {
     position: sticky;
     top: 0;
     z-index: 10;
-    background: var(--card);
+    background: var(--topbar-bg);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    backdrop-filter: saturate(1.4) blur(12px);
     border-bottom: 1px solid var(--line);
   }
   .topbar-inner {
@@ -52,26 +72,29 @@
     align-items: center;
     gap: 28px;
     width: 100%;
-    height: 62px;
+    height: 64px;
     padding: 0 28px;
   }
   .brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 11px;
     flex: none;
     color: var(--text);
     text-decoration: none;
   }
   .brand-avatar {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     flex: none;
     border-radius: 50%;
     object-fit: cover;
     border: 1px solid var(--line);
     background: #fff;
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    transition: transform .2s;
   }
+  .brand:hover .brand-avatar { transform: scale(1.05); }
   .brand-name {
     font-family: Georgia, "Times New Roman", "Songti SC", serif;
     font-size: 19px;
@@ -106,42 +129,67 @@
     transition: color .15s, border-color .15s;
   }
   a.nav-link:hover { color: var(--accent); }
-  .nav-link.active { color: var(--accent); border-bottom-color: var(--accent); }
-  .nav-link.is-disabled { color: var(--muted); cursor: default; }
+  .nav-link.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  .nav-link.is-disabled { color: var(--muted); cursor: default; opacity: .75; }
 
   /* ---------- 顶部横幅（背景图） ---------- */
+  .hero-wrap { padding-top: 24px; }
   .hero {
     position: relative;
-    height: 300px;
+    height: 250px;
+    border-radius: 20px;
+    overflow: hidden;
     background: #222 url('assets/background.jpeg') center / cover no-repeat;
+    box-shadow: var(--shadow);
   }
   .hero::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(0,0,0,.10) 0%, rgba(0,0,0,.18) 60%, rgba(0,0,0,.35) 100%);
+    background: linear-gradient(180deg, rgba(0,0,0,.06) 0%, rgba(0,0,0,.12) 60%, rgba(0,0,0,.32) 100%);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
   }
 
-  /* ---------- 一句话简介 ---------- */
-  .profile {
-    margin-top: 22px;
-  }
-  .who { min-width: 0; }
-  .who p { margin: 0; color: var(--text); font-size: 16px; line-height: 1.9; }
-
-  /* ---------- 说明 ---------- */
+  /* ---------- 一些老师的个人主页 ---------- */
   .panel {
-    margin-top: 24px;
-    padding: 18px 20px;
+    margin-top: 22px;
+    padding: 20px 22px 16px;
     background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 14px;
-    scroll-margin-top: 78px;
+    border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(15,23,42,.03);
+    scroll-margin-top: 82px;
   }
-  .panel h3 { margin: 0 0 8px; font-size: 15px; }
+  .panel h3 {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    color: var(--muted);
+  }
   .panel p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.9; }
-  .panel .links { display: flex; flex-direction: column; gap: 2px; }
-  .panel .links a { font-size: 15px; line-height: 1.9; }
+  .panel .links { display: flex; flex-direction: column; margin: 0 -10px; }
+  .panel .links a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 15px;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+  }
+  .panel .links a::after {
+    content: "↗";
+    flex: none;
+    color: var(--muted);
+    font-size: 14px;
+    transition: color .15s, transform .15s;
+  }
+  .panel .links a:hover { background: var(--accent-soft); color: var(--accent); }
+  .panel .links a:hover::after { color: var(--accent); transform: translate(1px, -1px); }
   .panel a, footer a { color: var(--accent); text-decoration: none; }
   .panel a:hover, footer a:hover { text-decoration: underline; }
   code {
@@ -152,66 +200,97 @@
     font-size: 13px;
   }
 
-  /* ---------- 资料列表 ---------- */
-  .section-head { display: flex; justify-content: flex-end; align-items: baseline; margin: 24px 0 10px; }
+  /* ---------- 搜索 ---------- */
+  .section-head { display: flex; justify-content: flex-end; align-items: baseline; margin: 22px 0 10px; }
   .section-head span { font-size: 13px; color: var(--muted); }
   .search-box { position: relative; margin: 0 0 14px; }
   #search {
-    width: 100%; padding: 12px 14px 12px 40px; font-size: 15px;
-    border: 1px solid var(--line); border-radius: 10px; outline: none;
+    width: 100%; padding: 0 16px 0 42px; height: 46px; font-size: 15px;
+    border: 1px solid var(--line); border-radius: 14px; outline: none;
     background: var(--card); color: var(--text);
+    box-shadow: 0 1px 2px rgba(15,23,42,.03);
     transition: border-color .15s, box-shadow .15s;
   }
-  #search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-  .search-box svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); opacity: .45; }
-  .list { display: flex; flex-direction: column; gap: 10px; padding-bottom: 46px; scroll-margin-top: 80px; }
+  #search::placeholder { color: var(--muted); }
+  #search:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  .search-box svg { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); opacity: .45; pointer-events: none; }
+
+  /* ---------- 资料列表 ---------- */
+  .list { display: flex; flex-direction: column; gap: 10px; padding-bottom: 46px; scroll-margin-top: 84px; }
   .item {
     display: flex; align-items: center; gap: 14px;
-    padding: 14px 16px; background: var(--card);
-    border: 1px solid var(--line); border-radius: 12px;
+    padding: 13px 16px; background: var(--card);
+    border: 1px solid var(--line); border-radius: 14px;
     color: inherit; text-decoration: none;
-    transition: border-color .15s, box-shadow .15s, transform .15s;
+    box-shadow: 0 1px 2px rgba(15,23,42,.03);
+    transition: border-color .18s, box-shadow .18s, transform .18s;
   }
-  .item:hover { border-color: var(--accent); box-shadow: 0 6px 18px rgba(0,0,0,.06); transform: translateY(-1px); }
-  .ico { font-size: 22px; width: 28px; text-align: center; flex: none; }
+  .item:hover { border-color: var(--accent); box-shadow: var(--shadow); transform: translateY(-1px); }
+  .ico {
+    width: 42px; height: 42px; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 12px;
+  }
+  .ico svg { width: 20px; height: 20px; }
+  .folder-ico { background: var(--folder-bg); color: var(--folder-fg); }
+  .pdf-ico { background: var(--pdf-bg); color: var(--pdf-fg); }
+  .file-ico { background: var(--file-bg); color: var(--file-fg); }
   .meta { display: flex; flex-direction: column; min-width: 0; }
-  .name { font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+  .name { font-size: 15px; font-weight: 500; overflow-wrap: anywhere; line-height: 1.45; }
   .info { margin-top: 3px; font-size: 13px; color: var(--muted); }
   .empty { color: var(--muted); font-size: 14px; line-height: 1.9; padding: 14px 4px; }
   button.item { font: inherit; text-align: left; width: 100%; cursor: pointer; }
-  .item.folder .chev { margin-left: auto; padding-left: 10px; color: var(--muted); font-size: 13px; transition: transform .18s; }
+  .item.folder .name { font-weight: 600; }
+  .item.folder .chev {
+    margin-left: auto; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 8px;
+    color: var(--muted);
+    transition: transform .2s, background .2s, color .2s;
+  }
+  .item.folder:hover .chev { background: var(--accent-soft); color: var(--accent); }
   .item.folder.open .chev { transform: rotate(90deg); }
   .children {
     display: none;
     flex-direction: column;
-    gap: 10px;
-    margin: -2px 0 0 18px;
-    padding-left: 16px;
+    gap: 8px;
+    margin: -2px 0 6px 22px;
+    padding: 2px 0 0 18px;
     border-left: 2px solid var(--line);
   }
   .children.open { display: flex; }
-  .item.sub { padding: 12px 14px; }
+  .item.sub { padding: 10px 14px; border-radius: 12px; }
+  .item.sub .ico { width: 34px; height: 34px; border-radius: 10px; }
+  .item.sub .ico svg { width: 17px; height: 17px; }
+  .item.sub .name { font-size: 14.5px; }
 
   /* ---------- 页脚 ---------- */
   footer {
     margin-top: auto;
-    padding: 20px 0 28px;
+    padding: 24px 22px 34px;
     color: var(--muted);
     font-size: 13px;
     border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: center;
+    align-items: center;
   }
-  footer .dot { margin: 0 8px; opacity: .5; }
+  footer .dot { margin: 0 10px; opacity: .5; }
 
   @media (max-width: 720px) {
-    .topbar-inner { height: 54px; padding: 0 16px; gap: 14px; }
+    .wrap { padding: 0 16px; }
+    .topbar-inner { height: 56px; padding: 0 16px; gap: 14px; }
     .brand-avatar { width: 30px; height: 30px; }
     .brand-name { font-size: 16px; }
     .nav { gap: 16px; }
     .nav-link { font-size: 14px; }
-    .panel { scroll-margin-top: 70px; }
-    .list { scroll-margin-top: 70px; }
-    .hero { height: 220px; }
-    .profile { margin-top: 18px; }
+    .hero-wrap { padding-top: 16px; }
+    .hero { height: 180px; border-radius: 16px; }
+    .panel { padding: 16px 16px 12px; scroll-margin-top: 72px; }
+    .list { scroll-margin-top: 72px; }
+    .item { padding: 12px 13px; gap: 12px; }
+    .item.sub { padding: 9px 11px; }
+    .ico { width: 38px; height: 38px; border-radius: 11px; }
   }
 </style>
 </head>
@@ -234,15 +313,11 @@
   </div>
 </header>
 
-<header class="hero"></header>
+<div class="wrap hero-wrap">
+  <header class="hero"></header>
+</div>
 
 <main class="wrap">
-  <section class="profile">
-    <div class="who">
-      <p>主要分享一些note和资料。</p>
-    </div>
-  </section>
-
   <section class="panel" id="teachers">
     <h3>一些老师的个人主页</h3>
     <div class="links">
@@ -277,6 +352,10 @@ const listEl = document.getElementById('list');
 const searchEl = document.getElementById('search');
 const countEl = document.getElementById('count');
 let allItems = [];
+
+const ICON_FOLDER = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.5 7.2A2.7 2.7 0 0 1 6.2 4.5h3.1c.64 0 1.25.25 1.7.7l1 1.05c.2.2.47.32.76.32h5.04a2.7 2.7 0 0 1 2.7 2.7v7.53a2.7 2.7 0 0 1-2.7 2.7H6.2a2.7 2.7 0 0 1-2.7-2.7V7.2z"/></svg>';
+const ICON_FILE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><path d="M14 3v5h5"/></svg>';
+const ICON_CHEV = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 
 function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -313,10 +392,10 @@ function render(items) {
       btn.className = 'item folder open';
       btn.setAttribute('aria-expanded', 'true');
       btn.innerHTML =
-        '<span class="ico">📁</span>' +
+        '<span class="ico folder-ico">' + ICON_FOLDER + '</span>' +
         '<span class="meta"><span class="name">' + esc(it.dir) + '</span>' +
         '<span class="info">文件夹 · ' + groupCount[it.dir] + ' 个文件</span></span>' +
-        '<span class="chev">▶</span>';
+        '<span class="chev">' + ICON_CHEV + '</span>';
       const panel = document.createElement('div');
       panel.className = 'children open';
       box = panel;
@@ -337,8 +416,9 @@ function render(items) {
       a.rel = 'noopener';
     }
     a.title = '点击查看 / 下载';
+    const isPdf = /\.pdf$/i.test(it.name);
     a.innerHTML =
-      '<span class="ico">📄</span>' +
+      '<span class="ico ' + (isPdf ? 'pdf-ico' : 'file-ico') + '">' + ICON_FILE + '</span>' +
       '<span class="meta"><span class="name">' + esc(it.name) + '</span>' +
       '<span class="info">' + (it.dir ? esc(it.dir) + ' · ' : '') + '文件 · ' + fmtSize(it.size) + '</span></span>';
     (it.dir ? box : listEl).appendChild(a);
