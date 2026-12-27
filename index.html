@@ -159,7 +159,7 @@
   }
   #search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
   .search-box svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); opacity: .45; }
-  .list { display: flex; flex-direction: column; gap: 10px; padding-bottom: 46px; }
+  .list { display: flex; flex-direction: column; gap: 10px; padding-bottom: 46px; scroll-margin-top: 120px; }
   .item {
     display: flex; align-items: center; gap: 14px;
     padding: 14px 16px; background: var(--card);
@@ -214,10 +214,10 @@
     </a>
   </div>
   <nav class="nav wrap" aria-label="主导航">
-    <a class="nav-link active" href="#top">首页</a>
-    <span class="nav-link is-disabled" title="敬请期待">书籍</span>
+    <a class="nav-link active" data-cat="all" href="#top">首页</a>
+    <a class="nav-link" data-cat="books" href="#list">书籍</a>
     <span class="nav-link is-disabled" title="敬请期待">笔记</span>
-    <span class="nav-link is-disabled" title="敬请期待">论文</span>
+    <a class="nav-link" data-cat="papers" href="#list">论文</a>
     <a class="nav-link" href="#teachers">一些老师的个人主页</a>
     <span class="nav-link is-disabled" title="敬请期待">杂文</span>
   </nav>
@@ -286,7 +286,7 @@ const inFrame = window.self !== window.top;
 
 function render(items) {
   listEl.innerHTML = '';
-  countEl.textContent = allItems.length ? '共 ' + allItems.length + ' 项' : '';
+  countEl.textContent = items.length ? '共 ' + items.length + ' 项' : '';
   if (!items.length) {
     listEl.innerHTML = '<p class="empty">' + (allItems.length ? '没有匹配的资料' : '还没有资料。把文件放进仓库的 <code>files/</code> 文件夹并推送后，这里会自动列出来。') + '</p>';
     return;
@@ -334,9 +334,21 @@ function render(items) {
   });
 }
 
+const CATEGORIES = {
+  all: null,
+  books: ['Bourbaki数学原理', 'Riemann面'],
+  papers: ['李归农推荐给本科生看的几何拓扑类论文']
+};
+let currentCat = 'all';
+
 function applyFilter() {
   const q = searchEl.value.trim().toLowerCase();
-  render(q ? allItems.filter(it => (it.name + ' ' + it.dir).toLowerCase().includes(q)) : allItems);
+  const dirs = CATEGORIES[currentCat];
+  const items = allItems.filter(it => {
+    if (dirs && !dirs.includes(it.dir)) return false;
+    return !q || (it.name + ' ' + it.dir).toLowerCase().includes(q);
+  });
+  render(items);
 }
 
 searchEl.addEventListener('input', applyFilter);
@@ -344,6 +356,10 @@ searchEl.addEventListener('input', applyFilter);
 document.querySelectorAll('.nav a.nav-link').forEach(a => {
   a.addEventListener('click', () => {
     document.querySelectorAll('.nav a.nav-link').forEach(x => x.classList.toggle('active', x === a));
+    if (a.dataset.cat && CATEGORIES[a.dataset.cat] !== undefined) {
+      currentCat = a.dataset.cat;
+      applyFilter();
+    }
   });
 });
 
@@ -376,7 +392,7 @@ document.querySelectorAll('.nav a.nav-link').forEach(a => {
       }
       return a.name.localeCompare(b.name, 'zh-Hans-CN');
     });
-    render(allItems);
+    applyFilter();
   } catch (e) {
     countEl.textContent = '';
     listEl.innerHTML = '<p class="empty">资料列表读取失败（可能触发访问频率限制）。可以直接到 <a href="https://github.com/' + OWNER + '/' + REPO + '/tree/main/' + DIR + '" target="_blank" rel="noopener">GitHub 的 files/ 目录</a> 查看或下载。</p>';
