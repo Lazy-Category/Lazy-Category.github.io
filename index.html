@@ -26,6 +26,7 @@
     }
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0;
     min-height: 100vh;
@@ -75,6 +76,34 @@
     line-height: 1;
   }
 
+  /* ---------- 横向导航 ---------- */
+  .nav {
+    display: flex;
+    align-items: stretch;
+    gap: 26px;
+    height: 42px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+    border-top: 1px solid var(--line);
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    font-size: 15px;
+    line-height: 1;
+    color: var(--text);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    transition: color .15s, border-color .15s;
+  }
+  a.nav-link:hover { color: var(--accent); }
+  .nav-link.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .nav-link.is-disabled { color: var(--muted); cursor: default; }
+
   /* ---------- 顶部横幅（背景图） ---------- */
   .hero {
     position: relative;
@@ -102,10 +131,12 @@
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: 14px;
+    scroll-margin-top: 118px;
   }
   .panel h3 { margin: 0 0 8px; font-size: 15px; }
   .panel p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.9; }
-  .panel p + p { margin-top: 6px; }
+  .panel .links { display: flex; flex-direction: column; gap: 2px; }
+  .panel .links a { font-size: 15px; line-height: 1.9; }
   .panel a, footer a { color: var(--accent); text-decoration: none; }
   .panel a:hover, footer a:hover { text-decoration: underline; }
   code {
@@ -175,13 +206,21 @@
 </head>
 <body>
 
-<header class="topbar">
+<header class="topbar" id="top">
   <div class="topbar-inner wrap">
     <a class="brand" href="./">
       <img class="brand-avatar" src="assets/photo.png" alt="头像">
       <span class="brand-name">Lazy-Category</span>
     </a>
   </div>
+  <nav class="nav wrap" aria-label="主导航">
+    <a class="nav-link active" href="#top">首页</a>
+    <span class="nav-link is-disabled" title="敬请期待">书籍</span>
+    <span class="nav-link is-disabled" title="敬请期待">笔记</span>
+    <span class="nav-link is-disabled" title="敬请期待">论文</span>
+    <a class="nav-link" href="#teachers">一些老师的个人主页</a>
+    <span class="nav-link is-disabled" title="敬请期待">杂文</span>
+  </nav>
 </header>
 
 <header class="hero"></header>
@@ -193,9 +232,13 @@
     </div>
   </section>
 
-  <section class="panel" id="home">
-    <h3>说明</h3>
-    <p>推荐链接：<a href="http://staff.ustc.edu.cn/~wangzuoq/Courses/" target="_blank" rel="noopener">王作勤老师的课程主页</a></p>
+  <section class="panel" id="teachers">
+    <h3>一些老师的个人主页</h3>
+    <div class="links">
+      <a href="http://staff.ustc.edu.cn/~wangzuoq/Courses/" target="_blank" rel="noopener">王作勤老师的课程主页</a>
+      <a href="https://faculty.ustc.edu.cn/yqliang/index.jsp" target="_blank" rel="noopener">梁咏祺老师的主页</a>
+      <a href="https://wwli.asia/zh/docs/" target="_blank" rel="noopener">李文威老师的主页</a>
+    </div>
   </section>
 
   <div class="section-head">
@@ -297,6 +340,12 @@ function applyFilter() {
 }
 
 searchEl.addEventListener('input', applyFilter);
+
+document.querySelectorAll('.nav a.nav-link').forEach(a => {
+  a.addEventListener('click', () => {
+    document.querySelectorAll('.nav a.nav-link').forEach(x => x.classList.toggle('active', x === a));
+  });
+});
 
 (async function load() {
   try {
