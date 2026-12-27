@@ -142,12 +142,18 @@
   .name { font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
   .info { margin-top: 3px; font-size: 13px; color: var(--muted); }
   .empty { color: var(--muted); font-size: 14px; line-height: 1.9; padding: 14px 4px; }
-  .folder-head {
-    display: flex; align-items: center; gap: 8px;
-    margin: 12px 2px 0;
-    font-size: 15px; font-weight: 600; color: var(--text);
+  button.item { font: inherit; text-align: left; width: 100%; cursor: pointer; }
+  .item.folder .chev { margin-left: auto; padding-left: 10px; color: var(--muted); font-size: 13px; transition: transform .18s; }
+  .item.folder.open .chev { transform: rotate(90deg); }
+  .children {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    margin: -2px 0 0 18px;
+    padding-left: 16px;
+    border-left: 2px solid var(--line);
   }
-  .folder-head .cnt { font-weight: 400; font-size: 12px; color: var(--muted); }
+  .children.open { display: flex; }
   .item.sub { padding: 12px 14px; }
 
   /* ---------- 页脚 ---------- */
@@ -239,12 +245,29 @@ function render(items) {
     return;
   }
   let lastDir = null;
+  let box = null;
+  const groupCount = {};
+  items.forEach(it => { if (it.dir) groupCount[it.dir] = (groupCount[it.dir] || 0) + 1; });
   items.forEach(it => {
     if (it.dir && it.dir !== lastDir) {
-      const h = document.createElement('div');
-      h.className = 'folder-head';
-      h.innerHTML = '<span>📁 ' + esc(it.dir) + '</span><span class="cnt">' + allItems.filter(x => x.dir === it.dir).length + ' 个文件</span>';
-      listEl.appendChild(h);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'item folder open';
+      btn.setAttribute('aria-expanded', 'true');
+      btn.innerHTML =
+        '<span class="ico">📁</span>' +
+        '<span class="meta"><span class="name">' + esc(it.dir) + '</span>' +
+        '<span class="info">文件夹 · ' + groupCount[it.dir] + ' 个文件</span></span>' +
+        '<span class="chev">▶</span>';
+      box = document.createElement('div');
+      box.className = 'children open';
+      btn.addEventListener('click', () => {
+        const open = btn.classList.toggle('open');
+        box.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      listEl.appendChild(btn);
+      listEl.appendChild(box);
     }
     lastDir = it.dir;
     const a = document.createElement('a');
@@ -257,7 +280,7 @@ function render(items) {
       '<span class="ico">📄</span>' +
       '<span class="meta"><span class="name">' + esc(it.name) + '</span>' +
       '<span class="info">' + (it.dir ? esc(it.dir) + ' · ' : '') + '文件 · ' + fmtSize(it.size) + '</span></span>';
-    listEl.appendChild(a);
+    (it.dir ? box : listEl).appendChild(a);
   });
 }
 
