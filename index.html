@@ -196,6 +196,7 @@
   <section class="panel" id="home">
     <h3>说明</h3>
     <p>所有资料都放在本仓库的 <code>files/</code> 文件夹里。点击下方列表中的文件名，即可在线查看或下载；也可以直接到 <a href="https://github.com/Lazy-Category/Lazy-Category.github.io/tree/main/files" target="_blank" rel="noopener">GitHub 仓库的 files 目录</a> 浏览。</p>
+    <p>推荐链接：<a href="http://staff.ustc.edu.cn/~wangzuoq/Courses/" target="_blank" rel="noopener">王作勤老师的课程主页</a></p>
   </section>
 
   <div class="section-head">
@@ -263,15 +264,16 @@ function render(items) {
         '<span class="meta"><span class="name">' + esc(it.dir) + '</span>' +
         '<span class="info">文件夹 · ' + groupCount[it.dir] + ' 个文件</span></span>' +
         '<span class="chev">▶</span>';
-      box = document.createElement('div');
-      box.className = 'children open';
+      const panel = document.createElement('div');
+      panel.className = 'children open';
+      box = panel;
       btn.addEventListener('click', () => {
         const open = btn.classList.toggle('open');
-        box.classList.toggle('open', open);
+        panel.classList.toggle('open', open);
         btn.setAttribute('aria-expanded', open ? 'true' : 'false');
       });
       listEl.appendChild(btn);
-      listEl.appendChild(box);
+      listEl.appendChild(panel);
     }
     lastDir = it.dir;
     const a = document.createElement('a');
